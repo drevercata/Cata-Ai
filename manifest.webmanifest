@@ -1,9 +1,19 @@
 {
   "name": "Cătă AI",
   "short_name": "Cătă AI",
+  "lang": "ro",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#020817",
   "theme_color": "#020817",
-  "lang": "ro"
+  "description": "Asistent personal vocal Cătă AI",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
