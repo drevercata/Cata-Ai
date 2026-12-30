@@ -1,206 +1,322 @@
+
 <!doctype html>
 <html lang="ro">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#020817">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Cătă AI</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <style>
-    :root{color-scheme:dark;--blue:#08aaff;--cyan:#54e8ff;--bg:#020817;--panel:#07152a;--line:#0878ce}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#06234b 0,#020817 55%,#01040c 100%);color:#eaf6ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-    .app{max-width:560px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))}
-    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.brand{font-size:clamp(30px,8vw,46px);font-weight:850;letter-spacing:-1.5px;color:#75d7ff;text-shadow:0 0 18px #078fff}.sub{font-size:11px;letter-spacing:3px;color:#9fc8e8;margin-top:2px}
-    .gear,.secondary,.primary,.danger{border:1px solid #0878ce;background:#07172c;color:#8ee7ff;border-radius:12px;padding:11px 13px;font-size:14px}.gear{font-size:20px}
-    .status{border:1px solid #a56a24;background:#211606;color:#ffd28a;border-radius:15px;padding:13px 15px;display:flex;gap:12px;align-items:center;margin:14px 0 20px}.dot{width:11px;height:11px;border-radius:50%;background:#ffb13b;box-shadow:0 0 12px #ffb13b;flex:none}.status strong{display:block;font-size:14px}.status small{color:#d9bd92}
-    .mic-area{display:flex;justify-content:center;margin:14px 0 14px}.mic{width:min(58vw,220px);aspect-ratio:1;border-radius:50%;border:3px solid #16aaff;background:radial-gradient(circle,#0b2d57 0,#03152c 58%,#020817 70%);box-shadow:0 0 14px #008dff,inset 0 0 30px #087bdc;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;gap:10px;cursor:pointer;touch-action:manipulation}.mic:active{transform:scale(.98)}.mic.listening{border-color:#ff4d8d;box-shadow:0 0 25px #ff2e82,inset 0 0 35px #8b124a}.mic .symbol{font-size:62px;line-height:1;text-shadow:0 0 18px #52dfff}.mic b{font-size:16px}
-    .hint{text-align:center;color:#91b9d8;font-size:13px;min-height:20px;margin-bottom:14px}.card{background:linear-gradient(145deg,#091b33dd,#040d1bdd);border:1px solid #075b9e;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 0 18px #006db322}
-    h2{font-size:16px;color:#52d8ff;margin:0 0 12px}.reply{font-size:14px;line-height:1.5;min-height:38px;color:#e5f4ff;white-space:pre-wrap;overflow-wrap:anywhere}
-    .chatrow{display:flex;gap:8px;margin-top:12px}.chatrow input,.field input,.field select,.field textarea{min-width:0;width:100%;background:#020b19;border:1px solid #15527f;border-radius:10px;color:#eaf6ff;padding:12px;font:inherit}.chatrow input{flex:1}.primary{background:#064b80;color:#fff}.secondary{width:100%;margin-top:9px}.danger{border-color:#a53a53;color:#ff9ab0}.muted{color:#86a9c7;font-size:12px;line-height:1.5}
-    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.tile{background:#07172b;border:1px solid #124b79;border-radius:12px;text-align:center;padding:13px 5px;font-size:12px;color:#c5eaff}.tile span{display:block;font-size:22px;margin-bottom:5px}
-    .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{display:block;margin:10px 0;color:#a9d8f5;font-size:13px}.field input,.field select,.field textarea{display:block;margin-top:6px}.field textarea{min-height:68px;resize:vertical}
-    .command{border:1px solid #164d75;border-radius:12px;padding:12px;margin:9px 0;background:#061329}.command strong{display:block;color:#e6f7ff}.command small{display:block;color:#8eb4d1;margin:4px 0 9px}.command .actions button{padding:9px;font-size:12px}
-    .pill{display:inline-block;border:1px solid #176a9b;border-radius:20px;padding:3px 8px;color:#8fe5ff;font-size:11px;margin-top:6px}
-    footer{text-align:center;color:#54cfff;font-size:12px;padding:15px 0}
-    .hidden{display:none!important}.modalback{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:#06152a;border:1px solid #0878ce;border-radius:18px;padding:17px;box-shadow:0 0 35px #008dff55}
-    .modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead button{font-size:20px}.check{display:flex;gap:8px;align-items:center;margin:12px 0;color:#c9e8ff;font-size:13px}.check input{width:auto}
-    @media(max-width:360px){.brand{font-size:32px}.tiles{grid-template-columns:1fr 1fr}.actions{grid-template-columns:1fr}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020817">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Cătă AI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--blue:#08aaff;--bg:#020817}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,#06234b,#020817 55%,#01040c);color:#eaf6ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:560px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-size:clamp(30px,8vw,46px);font-weight:850;color:#75d7ff;text-shadow:0 0 18px #078fff}
+.sub{font-size:11px;letter-spacing:3px;color:#9fc8e8}
+button{border:1px solid #0878ce;background:#07172c;color:#8ee7ff;border-radius:12px;padding:11px 13px;font-size:14px}
+.gear{font-size:20px}
+.status{border:1px solid #a56a24;background:#211606;color:#ffd28a;border-radius:15px;padding:13px 15px;display:flex;gap:12px;align-items:center;margin:14px 0 20px}
+.dot{width:11px;height:11px;border-radius:50%;background:#ffb13b;flex:none}
+.status strong{display:block;font-size:14px}
+.status small{color:#d9bd92}
+.status.online{border-color:#168e65;background:#06251c;color:#8affc7}
+.status.online .dot{background:#35e99a;box-shadow:0 0 12px #35e99a}
+.mic-area{display:flex;justify-content:center;margin:14px 0}
+.mic{width:min(58vw,220px);aspect-ratio:1;border-radius:50%;border:3px solid #16aaff;background:radial-gradient(circle,#0b2d57,#03152c 58%,#020817 70%);box-shadow:0 0 14px #008dff,inset 0 0 30px #087bdc;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;gap:10px}
+.mic .symbol{font-size:62px}
+.mic.listening{border-color:#ff4d8d;box-shadow:0 0 25px #ff2e82}
+.hint{text-align:center;color:#91b9d8;font-size:13px;min-height:20px;margin-bottom:14px}
+.card{background:linear-gradient(145deg,#091b33dd,#040d1bdd);border:1px solid #075b9e;border-radius:16px;padding:16px;margin:14px 0}
+h2{font-size:16px;color:#52d8ff;margin:0 0 12px}
+.reply{font-size:14px;line-height:1.5;min-height:38px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chatrow,.actions{display:flex;gap:8px;margin-top:12px}
+.chatrow input,.field input{min-width:0;width:100%;background:#020b19;border:1px solid #15527f;border-radius:10px;color:#eaf6ff;padding:12px;font:inherit}
+.chatrow input{flex:1}
+.primary{background:#064b80;color:white}
+.secondary{width:100%;margin-top:9px}
+.danger{border-color:#a53a53;color:#ff9ab0}
+.muted{color:#86a9c7;font-size:12px;line-height:1.5}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tile{background:#07172b;border:1px solid #124b79;border-radius:12px;text-align:center;padding:13px 5px;font-size:12px}
+.tile span{display:block;font-size:22px;margin-bottom:5px}
+.actions{display:grid;grid-template-columns:1fr 1fr}
+.field{display:block;margin:10px 0;color:#a9d8f5;font-size:13px}
+.field input{display:block;margin-top:6px}
+.command{border:1px solid #164d75;border-radius:12px;padding:12px;margin:9px 0;background:#061329}
+.command strong,.command small{display:block}
+.command small{color:#8eb4d1;margin:4px 0 9px}
+.pill{display:inline-block;border:1px solid #176a9b;border-radius:20px;padding:3px 8px;color:#8fe5ff;font-size:11px}
+footer{text-align:center;color:#54cfff;font-size:12px;padding:15px 0}
+.hidden{display:none!important}
+.modalback{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:#06152a;border:1px solid #0878ce;border-radius:18px;padding:17px}
+.modalhead{display:flex;justify-content:space-between;align-items:center}
+.check{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:13px}
+@media(max-width:360px){.tiles{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 <main class="app">
-  <header>
-    <div><div class="brand">Cătă AI</div><div class="sub">ASISTENTUL TĂU PERSONAL</div></div>
-    <button class="gear" id="settings" aria-label="Setări">⚙</button>
-  </header>
-  <section class="status" aria-live="polite"><i class="dot"></i><div><strong id="connection">Calculator neconectat</strong><small id="connectionDetail">Agentul Windows nu este încă asociat</small></div></section>
-  <div class="mic-area"><button class="mic" id="mic" aria-label="Apasă pentru a vorbi"><span class="symbol">🎙</span><b id="micLabel">Apasă pentru<br>comenzi vocale</b></button></div>
-  <div class="hint" id="hint" aria-live="polite">Apasă butonul și vorbește în română.</div>
+<header>
+<div><div class="brand">Cătă AI</div><div class="sub">ASISTENTUL TĂU PERSONAL</div></div>
+<button class="gear" id="settings">⚙</button>
+</header>
 
-  <section class="card">
-    <h2>Conversație cu Cătă AI</h2>
-    <div class="reply" id="reply">Bună! Sunt Cătă AI. Pot recunoaște comenzile configurate și pot păstra conversația pe acest dispozitiv. Pentru răspunsuri AI complete trebuie conectat ulterior serviciul AI.</div>
-    <div class="chatrow"><input id="chatInput" type="text" placeholder="Scrie un mesaj..." autocomplete="off"><button class="primary" id="send">Trimite</button></div>
-    <p class="muted" id="chatNotice">Mod demonstrativ: fără conexiune la un model AI în această versiune.</p>
-  </section>
+<section class="status" id="statusBox" aria-live="polite">
+<i class="dot"></i>
+<div><strong id="connection">Calculator neconectat</strong><small id="connectionDetail">Se verifică agentul Windows...</small></div>
+</section>
 
-  <section class="card">
-    <div class="actions">
-      <button class="primary" id="openCommands">＋ Comenzi noi</button>
-      <button class="secondary" id="updates">Verifică actualizările</button>
-    </div>
-    <p class="muted">Versiune instalată: <b id="version">1.1.0</b> · <span id="updateStatus">Actualizările sunt verificate automat.</span></p>
-  </section>
+<section class="card">
+<h2>Conectare calculator</h2>
+<label class="field">Adresa HTTPS a calculatorului
+<input id="pcAddress" type="url" placeholder="https://calculator.tailnet.ts.net" autocomplete="url">
+</label>
+<button class="primary" id="connectPC" style="width:100%">Salvează și conectează PC-ul</button>
+<p class="muted" id="pcMessage">Adresa este păstrată local pe acest telefon.</p>
+</section>
 
-  <section class="card"><h2>Comenzile mele</h2><div id="commandList" class="muted">Nu ai creat comenzi personalizate.</div></section>
-  <section class="tiles">
-    <div class="tile"><span>🖥️</span>PC<br><b id="pcState">Neconectat</b></div>
-    <div class="tile"><span>🎮</span>FiveM<br><b>Ne verificat</b></div>
-    <div class="tile"><span>🛡️</span>Staff<br><b>Ne verificat</b></div>
-  </section>
-  <section class="card"><h2>Istoric sesiune</h2><div class="reply" id="history">Nu există comenzi încă.</div><button class="secondary" id="clearHistory">Șterge istoricul</button></section>
-  <footer>CĂTĂ AI · Mereu alături de tine ♡</footer>
+<div class="mic-area">
+<button class="mic" id="mic"><span class="symbol">🎙</span><b id="micLabel">Apasă pentru<br>comenzi vocale</b></button>
+</div>
+<div class="hint" id="hint">Apasă butonul și vorbește în română.</div>
+
+<section class="card">
+<h2>Conversație cu Cătă AI</h2>
+<div class="reply" id="reply">Bună! Sunt Cătă AI. Pot recunoaște comenzile configurate și pot păstra conversația pe acest dispozitiv. Serviciul AI complet va fi conectat ulterior.</div>
+<div class="chatrow"><input id="chatInput" placeholder="Scrie un mesaj..." autocomplete="off"><button class="primary" id="send">Trimite</button></div>
+<p class="muted">Mod demonstrativ: fără conexiune la un model AI în această versiune.</p>
+</section>
+
+<section class="card">
+<div class="actions">
+<button class="primary" id="openCommands">＋ Comenzi noi</button>
+<button class="secondary" id="updates">Verifică actualizările</button>
+</div>
+<p class="muted">Versiune instalată: <b>1.2.0</b> · <span id="updateStatus">Actualizările sunt verificate automat.</span></p>
+</section>
+
+<section class="card"><h2>Comenzile mele</h2><div id="commandList" class="muted">Nu ai creat comenzi personalizate.</div></section>
+
+<section class="tiles">
+<div class="tile"><span>🖥️</span>PC<br><b id="pcState">Neconectat</b></div>
+<div class="tile"><span>🎮</span>FiveM<br><b>Neverificat</b></div>
+<div class="tile"><span>🛡️</span>Staff<br><b>Neverificat</b></div>
+</section>
+
+<section class="card">
+<h2>Istoric sesiune</h2>
+<div class="reply" id="history">Nu există comenzi încă.</div>
+<button class="secondary" id="clearHistory">Șterge istoricul</button>
+</section>
+<footer>CĂTĂ AI · Mereu alături de tine ♡</footer>
 </main>
 
-<div class="modalback hidden" id="commandModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal">
-    <div class="modalhead"><h2 id="modalTitle">Comandă nouă</h2><button class="gear" id="closeModal" aria-label="Închide">×</button></div>
-    <form id="commandForm">
-      <input type="hidden" id="commandId">
-      <label class="field">Numele comenzii<input id="commandName" required maxlength="50" placeholder="Ex.: Intră pe staff"></label>
-      <label class="field">Expresia vocală<input id="commandPhrase" required maxlength="100" placeholder="Ex.: activează staff"></label>
-      <label class="field">Acțiunea
-        <select id="commandAction">
-          <option value="reply">Răspunde vocal (test)</option>
-          <option value="open_fivem">Deschide FiveM pe PC</option>
-          <option value="type_text">Tastează text pe PC</option>
-          <option value="shutdown">Oprește PC-ul</option>
-        </select>
-      </label>
-      <label class="field" id="payloadField">Text de tastat / răspuns<input id="commandPayload" maxlength="250" placeholder="Ex.: /aduty"></label>
-      <label class="check"><input type="checkbox" id="commandConfirm" checked> Cere confirmare înainte de executare</label>
-      <label class="check"><input type="checkbox" id="commandEnabled" checked> Comandă activă</label>
-      <button class="primary" type="submit" style="width:100%">Salvează comanda</button>
-      <p class="muted">Acțiunile pe PC sunt doar salvate ca reguli. Nu se execută până când agentul Windows securizat nu este instalat și conectat. Oprirea PC-ului va necesita întotdeauna confirmare.</p>
-    </form>
-  </div>
+<div class="modalback hidden" id="commandModal">
+<div class="modal">
+<div class="modalhead"><h2 id="modalTitle">Comandă nouă</h2><button id="closeModal">×</button></div>
+<form id="commandForm">
+<input type="hidden" id="commandId">
+<label class="field">Numele comenzii<input id="commandName" required maxlength="50"></label>
+<label class="field">Expresia vocală<input id="commandPhrase" required maxlength="100"></label>
+<label class="field">Acțiunea
+<select id="commandAction" style="width:100%;padding:12px;background:#020b19;color:white;border:1px solid #15527f;border-radius:10px">
+<option value="reply">Răspunde vocal (test)</option>
+<option value="open_fivem">Deschide FiveM pe PC</option>
+<option value="type_text">Tastează text pe PC</option>
+<option value="shutdown">Oprește PC-ul</option>
+</select></label>
+<label class="field">Text de tastat / răspuns<input id="commandPayload" maxlength="250" placeholder="Ex.: /aduty"></label>
+<label class="check"><input type="checkbox" id="commandConfirm" checked> Cere confirmare înainte de executare</label>
+<label class="check"><input type="checkbox" id="commandEnabled" checked> Comandă activă</label>
+<button class="primary" type="submit" style="width:100%">Salvează comanda</button>
+<p class="muted">Comenzile PC sunt încă în modul demonstrativ. Nu se execută pe calculator în această versiune.</p>
+</form>
+</div>
 </div>
 
 <script>
-(() => {
-  'use strict';
-  const VERSION = '1.1.0';
-  const $ = id => document.getElementById(id);
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null;
-  let entries = load('cata_history', []);
-  let commands = load('cata_commands', []);
+(()=>{
+'use strict';
+const VERSION='1.2.0';
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null;
+let entries=load('cata_history',[]);
+let commands=load('cata_commands',[]);
+let pcUrl=localStorage.getItem('cata_pc_url')||'';
+$('pcAddress').value=pcUrl;
 
-  function load(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
-  function save(key, value){try{localStorage.setItem(key, JSON.stringify(value))}catch{}}
-  function speak(text){
-    if(!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang='ro-RO'; u.rate=.96; u.pitch=1.08;
-    const voices=window.speechSynthesis.getVoices(); const ro=voices.find(v=>v.lang && v.lang.toLowerCase().startsWith('ro'));
-    if(ro)u.voice=ro; window.speechSynthesis.speak(u);
-  }
-  function log(text){entries.unshift({text, time:new Date().toLocaleString('ro-RO')});entries=entries.slice(0,30);save('cata_history',entries);renderHistory()}
-  function respond(text, vocal=true){$('reply').textContent=text;log(text);if(vocal)speak(text)}
-  function renderHistory(){$('history').textContent=entries.length?entries.slice(0,8).map(x=>'• '+x.text+' ('+x.time+')').join('\n'):'Nu există comenzi încă.'}
-  function normalize(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
-  function renderCommands(){
-    const root=$('commandList');
-    if(!commands.length){root.textContent='Nu ai creat comenzi personalizate.';return}
-    root.innerHTML='';
-    commands.forEach(c=>{
-      const item=document.createElement('div');item.className='command';
-      const title=document.createElement('strong');title.textContent=c.name;
-      const small=document.createElement('small');small.textContent='Spune: „'+c.phrase+'” · '+actionName(c.action);
-      const state=document.createElement('span');state.className='pill';state.textContent=c.enabled?'Activă':'Dezactivată';
-      const row=document.createElement('div');row.className='actions';
-      const edit=document.createElement('button');edit.className='secondary';edit.textContent='Editează';edit.onclick=()=>editCommand(c.id);
-      const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent=c.enabled?'Dezactivează':'Activează';toggle.onclick=()=>{c.enabled=!c.enabled;save('cata_commands',commands);renderCommands()};
-      const del=document.createElement('button');del.className='danger';del.textContent='Șterge';del.onclick=()=>{if(confirm('Ștergi comanda „'+c.name+'”?')){commands=commands.filter(x=>x.id!==c.id);save('cata_commands',commands);renderCommands()}};
-      row.append(edit,toggle,del);item.append(title,small,state,row);root.append(item);
-    });
-  }
-  function actionName(a){return ({reply:'Răspuns vocal',open_fivem:'Deschide FiveM pe PC',type_text:'Tastează text pe PC',shutdown:'Oprește PC-ul'})[a]||a}
-  function openEditor(c){
-    $('commandForm').reset();$('commandId').value=c?.id||'';
-    $('commandName').value=c?.name||'';$('commandPhrase').value=c?.phrase||'';
-    $('commandAction').value=c?.action||'reply';$('commandPayload').value=c?.payload||'';
-    $('commandConfirm').checked=c?.confirm!==false;$('commandEnabled').checked=c?.enabled!==false;
-    $('modalTitle').textContent=c?'Editează comanda':'Comandă nouă';
-    $('commandModal').classList.remove('hidden');
-  }
-  function editCommand(id){openEditor(commands.find(c=>c.id===id))}
-  $('openCommands').onclick=()=>openEditor(null);$('closeModal').onclick=()=>$('commandModal').classList.add('hidden');
-  $('commandModal').addEventListener('click',e=>{if(e.target===$('commandModal'))$('commandModal').classList.add('hidden')});
-  $('commandForm').onsubmit=e=>{
-    e.preventDefault();const id=$('commandId').value||('c'+Date.now());
-    const c={id,name:$('commandName').value.trim(),phrase:$('commandPhrase').value.trim(),action:$('commandAction').value,payload:$('commandPayload').value.trim(),confirm:$('commandConfirm').checked,enabled:$('commandEnabled').checked};
-    if(!c.name||!c.phrase)return;
-    const i=commands.findIndex(x=>x.id===id);if(i>=0)commands[i]=c;else commands.unshift(c);
-    save('cata_commands',commands);renderCommands();$('commandModal').classList.add('hidden');
-    respond('Am salvat comanda „'+c.name+'”. Acțiunea pe calculator va fi disponibilă după conectarea agentului Windows.');
-  };
-  function runCustom(c){
-    if(c.action==='reply'){respond(c.payload||'Comanda „'+c.name+'” a fost recunoscută.');return}
-    if(c.confirm&&!confirm('Confirmi solicitarea: '+c.name+'?')){respond('Am anulat comanda. Nu am trimis nicio acțiune către calculator.');return}
-    if(c.action==='shutdown'){respond('Comanda de oprire este salvată, dar PC-ul nu este conectat. Nu am oprit calculatorul.');return}
-    respond('Am recunoscut „'+c.name+'”. Acțiunea „'+actionName(c.action)+'” este pregătită, dar agentul Windows nu este conectat. Nu am executat-o.');
-  }
-  function process(raw){
-    const t=normalize(raw);$('chatInput').value='';
-    const custom=commands.find(c=>c.enabled && (t===normalize(c.phrase)||t.includes(normalize(c.phrase))));
-    if(custom){runCustom(custom);return}
-    if(t.includes('aduty')||t.includes('staff')){respond('Am înțeles: vrei să activezi staff cu /aduty. Calculatorul nu este conectat, deci nu am trimis comanda.');}
-    else if(t.includes('fivem')){respond('Am înțeles că vrei să deschid FiveM. Agentul Windows nu este conectat, deci nu am deschis aplicația.');}
-    else if(t.includes('opreste')||t.includes('inchide calculator')){respond('Oprirea calculatorului este o acțiune sensibilă și va cere confirmare. PC-ul nu este conectat, deci nu am făcut nimic.');}
-    else if(t.includes('salut')||t.includes('buna')){respond('Bună! Sunt aici. Pot recunoaște comenzile tale salvate. Conversația AI completă va fi activată după conectarea serviciului AI.');}
-    else if(t.includes('ce poti')||t.includes('ajuta')){respond('Pot păstra comenzi personalizate și le pot recunoaște vocal. Controlul PC-ului și conversația AI completă necesită conectarea serviciilor dedicate.');}
-    else{respond('Am primit mesajul: „'+raw+'”. În această versiune nu sunt conectată la un model AI complet și nu pot interpreta liber toate întrebările.');}
-  }
-  function startListening(){
-    if(!SR){$('hint').textContent='Recunoașterea vocală nu este disponibilă în acest browser.';respond('Browserul nu oferă recunoaștere vocală compatibilă. Poți scrie mesajul în câmpul de conversație.');return}
-    recognition=new SR();recognition.lang='ro-RO';recognition.interimResults=false;recognition.maxAlternatives=1;
-    recognition.onstart=()=>{$('mic').classList.add('listening');$('micLabel').textContent='Te ascult…';$('hint').textContent='Vorbește acum.'};
-    recognition.onresult=e=>process(e.results[0][0].transcript);
-    recognition.onerror=e=>$('hint').textContent='Eroare microfon: '+e.error+'. Verifică permisiunea.';
-    recognition.onend=()=>{$('mic').classList.remove('listening');$('micLabel').innerHTML='Apasă pentru<br>comenzi vocale'};
-    try{recognition.start()}catch{$('hint').textContent='Nu am putut porni microfonul. Încearcă din nou.'}
-  }
-  $('mic').onclick=startListening;$('send').onclick=()=>{const v=$('chatInput').value.trim();if(v)process(v)};
-  $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
-  $('clearHistory').onclick=()=>{if(confirm('Ștergi istoricul salvat?')){entries=[];save('cata_history',entries);renderHistory()}};
-  $('settings').onclick=()=>respond('Setări: limba română, răspuns vocal activ. Comenzile și istoricul sunt păstrate pe acest telefon. PC-ul și serviciul AI nu sunt încă asociate.');
-  renderHistory();renderCommands();
-
-  async function checkUpdates(manual=false){
-    $('updateStatus').textContent='Verific actualizările…';
-    try{
-      const r=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
-      if(!r.ok)throw new Error('version file unavailable');
-      const data=await r.json();
-      if(data.version && data.version!==VERSION){
-        $('updateStatus').textContent='Versiune nouă disponibilă: '+data.version+'. Se reîncarcă…';
-        if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});}}
-        setTimeout(()=>location.reload(),900);
-      }else{$('updateStatus').textContent='Aplicația este actualizată.';if(manual)respond('Nu există o versiune mai nouă. Folosești Cătă AI '+VERSION+'.')}
-    }catch{$('updateStatus').textContent='Nu am putut verifica acum. Verifică conexiunea la internet.';if(manual)respond('Nu am putut verifica actualizările. Încearcă din nou când ai internet.')}
-  }
-  $('updates').onclick=()=>checkUpdates(true);
-  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('./sw.js').then(reg=>{reg.update().catch(()=>{});}).catch(()=>{});
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{});
-  }
-  checkUpdates(false);setInterval(()=>checkUpdates(false),6*60*60*1000);
-  if('speechSynthesis' in window)window.speechSynthesis.getVoices();
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+function speak(t){
+if(!('speechSynthesis'in window))return;
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(t);u.lang='ro-RO';u.rate=.96;u.pitch=1.08;
+const voices=speechSynthesis.getVoices();
+const ro=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ro'));
+if(ro)u.voice=ro;
+speechSynthesis.speak(u);
+}
+function log(t){
+entries.unshift({text:t,time:new Date().toLocaleString('ro-RO')});
+entries=entries.slice(0,30);save('cata_history',entries);renderHistory();
+}
+function respond(t,vocal=true){
+$('reply').textContent=t;log(t);if(vocal)speak(t);
+}
+function renderHistory(){
+$('history').textContent=entries.length?entries.slice(0,8).map(x=>'• '+x.text+' ('+x.time+')').join('\n'):'Nu există comenzi încă.';
+}
+function normalize(s){
+return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+}
+function setPC(online,detail){
+$('statusBox').classList.toggle('online',online);
+$('connection').textContent=online?'Calculator conectat':'Calculator neconectat';
+$('connectionDetail').textContent=detail;
+$('pcState').textContent=online?'Conectat':'Neconectat';
+}
+async function checkPC(){
+if(!pcUrl){setPC(false,'Adaugă adresa HTTPS a agentului Windows.');return;}
+try{
+const r=await fetch(pcUrl+'/status',{method:'GET',cache:'no-store'});
+if(!r.ok)throw new Error('HTTP '+r.status);
+const data=await r.json();
+if(data.status==='online'){
+setPC(true,'Agent Windows online · verificat acum');
+}else{
+setPC(false,'Agentul a răspuns, dar nu raportează starea online.');
+}
+}catch(e){
+setPC(false,'Nu se poate contacta agentul. Verifică Tailscale și conexiunea.');
+}
+}
+$('connectPC').onclick=async()=>{
+let value=$('pcAddress').value.trim().replace(/\/+$/,'');
+if(!value.startsWith('https://')){
+$('pcMessage').textContent='Introdu adresa HTTPS completă, care începe cu https://';
+return;
+}
+try{new URL(value)}catch{
+$('pcMessage').textContent='Adresa introdusă nu este validă.';return;
+}
+pcUrl=value;
+localStorage.setItem('cata_pc_url',pcUrl);
+$('pcMessage').textContent='Adresa a fost salvată. Verific conexiunea...';
+await checkPC();
+$('pcMessage').textContent=$('pcState').textContent==='Conectat'?'Calculator asociat cu succes.':'Adresa a fost salvată, dar conexiunea nu a reușit.';
+};
+function actionName(a){
+return ({reply:'Răspuns vocal',open_fivem:'Deschide FiveM pe PC',type_text:'Tastează text pe PC',shutdown:'Oprește PC-ul'})[a]||a;
+}
+function renderCommands(){
+const root=$('commandList');
+if(!commands.length){root.textContent='Nu ai creat comenzi personalizate.';return;}
+root.innerHTML='';
+commands.forEach(c=>{
+const item=document.createElement('div');item.className='command';
+const title=document.createElement('strong');title.textContent=c.name;
+const small=document.createElement('small');small.textContent='Spune: „'+c.phrase+'” · '+actionName(c.action);
+const state=document.createElement('span');state.className='pill';state.textContent=c.enabled?'Activă':'Dezactivată';
+const row=document.createElement('div');row.className='actions';
+const edit=document.createElement('button');edit.textContent='Editează';edit.onclick=()=>openEditor(c);
+const toggle=document.createElement('button');toggle.textContent=c.enabled?'Dezactivează':'Activează';
+toggle.onclick=()=>{c.enabled=!c.enabled;save('cata_commands',commands);renderCommands();};
+const del=document.createElement('button');del.className='danger';del.textContent='Șterge';
+del.onclick=()=>{if(confirm('Ștergi comanda „'+c.name+'”?')){commands=commands.filter(x=>x.id!==c.id);save('cata_commands',commands);renderCommands();}};
+row.append(edit,toggle,del);item.append(title,small,state,row);root.append(item);
+});
+}
+function openEditor(c){
+$('commandForm').reset();$('commandId').value=c?.id||'';
+$('commandName').value=c?.name||'';
+$('commandPhrase').value=c?.phrase||'';
+$('commandAction').value=c?.action||'reply';
+$('commandPayload').value=c?.payload||'';
+$('commandConfirm').checked=c?.confirm!==false;
+$('commandEnabled').checked=c?.enabled!==false;
+$('modalTitle').textContent=c?'Editează comanda':'Comandă nouă';
+$('commandModal').classList.remove('hidden');
+}
+$('openCommands').onclick=()=>openEditor(null);
+$('closeModal').onclick=()=>$('commandModal').classList.add('hidden');
+$('commandModal').onclick=e=>{if(e.target===$('commandModal'))$('commandModal').classList.add('hidden');};
+$('commandForm').onsubmit=e=>{
+e.preventDefault();
+const id=$('commandId').value||'c'+Date.now();
+const c={id,name:$('commandName').value.trim(),phrase:$('commandPhrase').value.trim(),action:$('commandAction').value,payload:$('commandPayload').value.trim(),confirm:$('commandConfirm').checked,enabled:$('commandEnabled').checked};
+const i=commands.findIndex(x=>x.id===id);
+if(i>=0)commands[i]=c;else commands.unshift(c);
+save('cata_commands',commands);renderCommands();
+$('commandModal').classList.add('hidden');
+respond('Am salvat comanda „'+c.name+'”. Executarea pe PC nu este încă activată.');
+};
+function runCustom(c){
+if(c.action==='reply'){respond(c.payload||'Comanda „'+c.name+'” a fost recunoscută.');return;}
+if(c.confirm&&!confirm('Confirmi solicitarea: '+c.name+'?')){respond('Am anulat comanda.');return;}
+respond('Am recunoscut comanda „'+c.name+'”, dar executarea acțiunilor Windows nu este încă activată. Nu am trimis nicio comandă.');
+}
+function process(raw){
+const t=normalize(raw);
+$('chatInput').value='';
+const custom=commands.find(c=>c.enabled&&(t===normalize(c.phrase)||t.includes(normalize(c.phrase))));
+if(custom){runCustom(custom);return;}
+if(t.includes('aduty')||t.includes('staff'))respond('Am înțeles: vrei să activezi staff cu /aduty. Executarea comenzii Windows nu este încă activată.');
+else if(t.includes('fivem'))respond('Am înțeles că vrei să deschid FiveM. Executarea comenzilor Windows nu este încă activată.');
+else if(t.includes('salut')||t.includes('buna'))respond('Bună! Sunt aici. Pot recunoaște comenzile tale salvate.');
+else respond('Am primit mesajul: „'+raw+'”. Conversația AI completă va fi activată după conectarea serviciului AI.');
+}
+function startListening(){
+if(!SR){$('hint').textContent='Recunoașterea vocală nu este disponibilă în acest browser.';return;}
+recognition=new SR();recognition.lang='ro-RO';recognition.interimResults=false;recognition.maxAlternatives=1;
+recognition.onstart=()=>{$('mic').classList.add('listening');$('micLabel').textContent='Te ascult…';$('hint').textContent='Vorbește acum.';};
+recognition.onresult=e=>process(e.results[0][0].transcript);
+recognition.onerror=e=>$('hint').textContent='Eroare microfon: '+e.error;
+recognition.onend=()=>{$('mic').classList.remove('listening');$('micLabel').innerHTML='Apasă pentru<br>comenzi vocale';};
+try{recognition.start()}catch{$('hint').textContent='Nu am putut porni microfonul.';}
+}
+$('mic').onclick=startListening;
+$('send').onclick=()=>{const v=$('chatInput').value.trim();if(v)process(v);};
+$('chatInput').onkeydown=e=>{if(e.key==='Enter')$('send').click();};
+$('clearHistory').onclick=()=>{if(confirm('Ștergi istoricul salvat?')){entries=[];save('cata_history',entries);renderHistory();}};
+$('settings').onclick=()=>respond('Setările și comenzile sunt păstrate pe acest telefon. Conexiunea PC se configurează în secțiunea Conectare calculator.');
+async function checkUpdates(manual=false){
+$('updateStatus').textContent='Verific actualizările…';
+try{
+const r=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
+if(!r.ok)throw new Error();
+const data=await r.json();
+if(data.version&&data.version!==VERSION){
+$('updateStatus').textContent='Versiune nouă disponibilă: '+data.version+'. Reîncarcă aplicația pentru actualizare.';
+if(manual)respond('Este disponibilă versiunea '+data.version+'.');
+}else{
+$('updateStatus').textContent='Aplicația este actualizată.';
+if(manual)respond('Nu există o versiune mai nouă. Folosești Cătă AI '+VERSION+'.');
+}
+}catch{
+$('updateStatus').textContent='Nu am putut verifica actualizările.';
+if(manual)respond('Nu am putut verifica actualizările.');
+}
+}
+$('updates').onclick=()=>checkUpdates(true);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+navigator.serviceWorker.register('./sw.js').then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+}
+renderHistory();
+renderCommands();
+checkPC();
+setInterval(checkPC,10000);
+checkUpdates();
+setInterval(()=>checkUpdates(),6*60*60*1000);
+if('speechSynthesis'in window)speechSynthesis.getVoices();
 })();
 </script>
 </body>
 </html>
+
