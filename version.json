@@ -1,0 +1,10 @@
+{
+  "version": "1.1.0",
+  "released": "2026-12-30",
+  "notes": [
+    "Conversație text și vocală în mod demonstrativ",
+    "Comenzi personalizate salvate local",
+    "Istoric persistent",
+    "Verificare automată și manuală a actualizărilor"
+  ]
+}
