@@ -1,0 +1,9 @@
+{
+  "name": "Cătă AI",
+  "short_name": "Cătă AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#020817",
+  "theme_color": "#020817",
+  "lang": "ro"
+}

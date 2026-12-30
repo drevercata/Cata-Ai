@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#020817">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Cătă AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root{color-scheme:dark;--blue:#08aaff;--cyan:#54e8ff;--bg:#020817;--panel:#07152a;--line:#0878ce}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% 35%,#06234b 0,#020817 55%,#01040c 100%);color:#eaf6ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .app{max-width:560px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .brand{font-size:clamp(30px,8vw,46px);font-weight:850;letter-spacing:-1.5px;color:#75d7ff;text-shadow:0 0 18px #078fff}
+    .sub{font-size:11px;letter-spacing:3px;color:#9fc8e8;margin-top:2px}
+    .gear{border:1px solid #0878ce;background:#07172c;color:#8ee7ff;border-radius:14px;padding:12px;font-size:20px}
+    .status{border:1px solid #a56a24;background:#211606;color:#ffd28a;border-radius:15px;padding:13px 15px;display:flex;gap:12px;align-items:center;margin:14px 0 24px}
+    .dot{width:11px;height:11px;border-radius:50%;background:#ffb13b;box-shadow:0 0 12px #ffb13b;flex:none}
+    .status strong{display:block;font-size:14px}.status small{color:#d9bd92}
+    .mic-area{display:flex;justify-content:center;margin:16px 0 20px}
+    .mic{width:min(68vw,270px);aspect-ratio:1;border-radius:50%;border:3px solid #16aaff;background:radial-gradient(circle,#0b2d57 0,#03152c 58%,#020817 70%);box-shadow:0 0 14px #008dff, inset 0 0 30px #087bdc;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;gap:12px;cursor:pointer;touch-action:manipulation}
+    .mic:active{transform:scale(.98)}.mic.listening{border-color:#ff4d8d;box-shadow:0 0 25px #ff2e82,inset 0 0 35px #8b124a}
+    .mic .symbol{font-size:72px;line-height:1;text-shadow:0 0 18px #52dfff}.mic b{font-size:17px}
+    .hint{text-align:center;color:#91b9d8;font-size:13px;min-height:20px;margin-bottom:20px}
+    .card{background:linear-gradient(145deg,#091b33dd,#040d1bdd);border:1px solid #075b9e;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 0 18px #006db322}
+    h2{font-size:16px;color:#52d8ff;margin:0 0 12px}
+    .reply{font-size:15px;line-height:1.5;min-height:42px;color:#e5f4ff;white-space:pre-wrap}
+    .examples{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .example{background:#07172b;border:1px solid #124b79;border-radius:10px;padding:10px;color:#bfeaff;font-size:13px}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .tile{background:#07172b;border:1px solid #124b79;border-radius:12px;text-align:center;padding:13px 5px;font-size:12px;color:#c5eaff}
+    .tile span{display:block;font-size:22px;margin-bottom:5px}
+    .muted{color:#86a9c7;font-size:12px;line-height:1.5}
+    footer{text-align:center;color:#54cfff;font-size:13px;padding:15px 0}
+    button{font:inherit}
+    @media(max-width:360px){.examples{grid-template-columns:1fr}.brand{font-size:32px}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div><div class="brand">Cătă AI</div><div class="sub">ASISTENTUL TĂU PERSONAL</div></div>
+    <button class="gear" id="settings" aria-label="Setări">⚙</button>
+  </header>
+
+  <section class="status" aria-live="polite">
+    <i class="dot"></i><div><strong id="connection">Calculator neconectat</strong><small id="connectionDetail">Conectarea se configurează ulterior</small></div>
+  </section>
+
+  <div class="mic-area">
+    <button class="mic" id="mic" aria-label="Apasă pentru comenzi vocale">
+      <span class="symbol">🎙</span><b id="micLabel">Apasă pentru<br>comenzi vocale</b>
+    </button>
+  </div>
+  <div class="hint" id="hint" aria-live="polite">Apasă butonul și vorbește în română.</div>
+
+  <section class="card">
+    <h2>Răspunsul Cătă AI</h2>
+    <div class="reply" id="reply">Bună! Sunt Cătă AI. Apasă microfonul și spune-mi ce dorești să faci.</div>
+  </section>
+
+  <section class="card">
+    <h2>Exemple de comenzi</h2>
+    <div class="examples">
+      <div class="example">„Deschide FiveM”</div>
+      <div class="example">„Activează staff”</div>
+      <div class="example">„Scrie aduty”</div>
+      <div class="example">„Oprește calculatorul”</div>
+    </div>
+    <p class="muted">Comenzile sunt recunoscute în această versiune demonstrativă. Executarea pe calculator va deveni disponibilă după instalarea și conectarea agentului Cătă AI.</p>
+  </section>
+
+  <section class="tiles">
+    <div class="tile"><span>🖥️</span>PC<br><b id="pcState">Neconectat</b></div>
+    <div class="tile"><span>🎮</span>FiveM<br><b>Ne verificat</b></div>
+    <div class="tile"><span>🛡️</span>Staff<br><b>Ne verificat</b></div>
+  </section>
+
+  <section class="card">
+    <h2>Istoric sesiune</h2>
+    <div class="reply" id="history">Nu există comenzi încă.</div>
+  </section>
+  <footer>CĂTĂ AI · Mereu alături de tine ♡</footer>
+</main>
+<script>
+(() => {
+  const mic = document.getElementById('mic');
+  const label = document.getElementById('micLabel');
+  const hint = document.getElementById('hint');
+  const reply = document.getElementById('reply');
+  const history = document.getElementById('history');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null, entries = [];
+
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ro-RO'; u.rate = 0.96; u.pitch = 1.08;
+    const voices = window.speechSynthesis.getVoices();
+    const ro = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ro'));
+    if (ro) u.voice = ro;
+    window.speechSynthesis.speak(u);
+  }
+  function respond(text) {
+    reply.textContent = text;
+    entries.unshift('• ' + text);
+    history.textContent = entries.slice(0,6).join('\n');
+    speak(text);
+  }
+  function processCommand(raw) {
+    const t = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if (t.includes('aduty') || t.includes('staff')) {
+      respond('Am înțeles. Comanda pentru activarea staff este pregătită, dar calculatorul nu este încă asociat. Nu am trimis nicio comandă.');
+    } else if (t.includes('fivem')) {
+      respond('Am înțeles. Vrei să deschid FiveM. Conectează mai întâi calculatorul și agentul Cătă AI.');
+    } else if (t.includes('opreste') || t.includes('inchide calculator')) {
+      respond('Comanda de oprire necesită conectarea calculatorului și confirmarea ta explicită.');
+    } else if (t.includes('conect')) {
+      respond('Telefonul este pregătit. Calculatorul trebuie configurat și asociat înainte de conectare.');
+    } else {
+      respond('Am auzit: ' + raw + '. Încă învăț comenzile disponibile. Calculatorul nu este conectat.');
+    }
+  }
+
+  function startListening() {
+    if (!SR) {
+      hint.textContent = 'Recunoașterea vocală nu este disponibilă în acest browser. Încearcă Safari actualizat sau va trebui conectat un serviciu vocal.';
+      respond('Momentan, acest browser nu oferă recunoaștere vocală compatibilă. Interfața este instalată, dar dictarea necesită o soluție vocală compatibilă.');
+      return;
+    }
+    recognition = new SR();
+    recognition.lang = 'ro-RO';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => { mic.classList.add('listening'); label.innerHTML='Te ascult…'; hint.textContent='Vorbește acum.'; };
+    recognition.onresult = e => processCommand(e.results[0][0].transcript);
+    recognition.onerror = e => { hint.textContent = 'Eroare microfon: ' + e.error + '. Verifică permisiunea pentru microfon.'; };
+    recognition.onend = () => { mic.classList.remove('listening'); label.innerHTML='Apasă pentru<br>comenzi vocale'; };
+    try { recognition.start(); } catch(e) { hint.textContent='Nu am putut porni microfonul. Încearcă din nou.'; }
+  }
+  mic.addEventListener('click', startListening);
+  document.getElementById('settings').addEventListener('click', () => {
+    respond('Setări: limbă română, răspuns vocal activ. Asocierea calculatorului va fi configurată ulterior.');
+  });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
