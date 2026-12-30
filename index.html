@@ -20,6 +20,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .brand{font-size:clamp(30px,8vw,46px);font-weight:850;color:#75d7ff;text-shadow:0 0 18px #078fff}
 .sub{font-size:11px;letter-spacing:3px;color:#9fc8e8}
 button{border:1px solid #0878ce;background:#07172c;color:#8ee7ff;border-radius:12px;padding:11px 13px;font-size:14px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
 .gear{font-size:20px}
 .status{border:1px solid #a56a24;background:#211606;color:#ffd28a;border-radius:15px;padding:13px 15px;display:flex;gap:12px;align-items:center;margin:14px 0 20px}
 .dot{width:11px;height:11px;border-radius:50%;background:#ffb13b;flex:none}
@@ -80,7 +81,6 @@ footer{text-align:center;color:#54cfff;font-size:12px;padding:15px 0}
 </label>
 <button class="primary" id="connectPC" style="width:100%">Salvează adresa și verifică</button>
 <p class="muted" id="pcMessage">Adresa este păstrată local pe acest telefon.</p>
-
 <div style="border-top:1px solid #164d75;margin:16px 0"></div>
 <h2>Asociere securizată</h2>
 <p class="muted">Introdu codul temporar afișat în fereastra PowerShell a agentului Windows.</p>
@@ -94,7 +94,7 @@ footer{text-align:center;color:#54cfff;font-size:12px;padding:15px 0}
 <div class="mic-area">
 <button class="mic" id="mic"><span class="symbol">🎙</span><b id="micLabel">Apasă pentru<br>comenzi vocale</b></button>
 </div>
-<div class="hint" id="hint">Apasă butonul și vorbește în română.</div>
+<div class="hint" id="hint">Apasă butonul pentru a începe sesiunea vocală. Apasă din nou pentru oprire.</div>
 
 <section class="card">
 <h2>Conversație cu Cătă AI</h2>
@@ -104,26 +104,19 @@ footer{text-align:center;color:#54cfff;font-size:12px;padding:15px 0}
 </section>
 
 <section class="card">
-<h2>Testare calculator</h2>
-<p class="muted">Această comandă de test va deschide Notepad pe calculatorul conectat.</p>
-<button class="primary" id="testNotepad" style="width:100%">Deschide Notepad pe PC</button>
-<p class="muted" id="testMessage">Aștept testarea conexiunii.</p>
-</section>
-
-<section class="card">
 <div class="actions">
 <button class="primary" id="openCommands">＋ Comenzi noi</button>
 <button class="secondary" id="updates">Verifică actualizările</button>
 </div>
-<p class="muted">Versiune instalată: <b>1.3.0</b> · <span id="updateStatus">Actualizările sunt verificate automat.</span></p>
+<p class="muted">Versiune instalată: <b>1.4.0</b> · <span id="updateStatus">Actualizările sunt verificate automat.</span></p>
 </section>
 
 <section class="card"><h2>Comenzile mele</h2><div id="commandList" class="muted">Nu ai creat comenzi personalizate.</div></section>
 
 <section class="tiles">
 <div class="tile"><span>🖥️</span>PC<br><b id="pcState">Neconectat</b></div>
-<div class="tile"><span>🎮</span>FiveM<br><b>Neverificat</b></div>
-<div class="tile"><span>🛡️</span>Staff<br><b>Neverificat</b></div>
+<div class="tile"><span>🎮</span>FiveM<br><b id="fivemState">Neverificat</b></div>
+<div class="tile"><span>🛡️</span>Staff<br><b id="staffState">Neverificat</b></div>
 </section>
 
 <section class="card">
@@ -144,13 +137,17 @@ footer{text-align:center;color:#54cfff;font-size:12px;padding:15px 0}
 <label class="field">Acțiunea
 <select id="commandAction" style="width:100%;padding:12px;background:#020b19;color:white;border:1px solid #15527f;border-radius:10px">
 <option value="reply">Răspunde vocal (test)</option>
-<option value="open_notepad">Deschide Notepad pe PC</option>
+<option value="open_discord">Deschide Discord</option>
+<option value="open_fivem">Deschide FiveM</option>
+<option value="open_obs">Pornește OBS</option>
+<option value="open_tiktokstudio">Pornește TikTok Studio</option>
+<option value="open_tikfinity">Pornește TikFinity</option>
 </select></label>
 <label class="field">Text de răspuns<input id="commandPayload" maxlength="250"></label>
 <label class="check"><input type="checkbox" id="commandConfirm" checked> Cere confirmare înainte de executare</label>
 <label class="check"><input type="checkbox" id="commandEnabled" checked> Comandă activă</label>
 <button class="primary" type="submit" style="width:100%">Salvează comanda</button>
-<p class="muted">În această versiune este disponibilă doar acțiunea de test Notepad.</p>
+<p class="muted">Comenzile personalizate folosesc acțiunile disponibile în agentul Windows.</p>
 </form>
 </div>
 </div>
@@ -158,12 +155,14 @@ footer{text-align:center;color:#54cfff;font-size:12px;padding:15px 0}
 <script>
 (()=>{
 'use strict';
-
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 let recognition=null;
+let listening=false;
+let restartTimer=null;
+let pendingConfirmation=null;
 let entries=load('cata_history',[]);
 let commands=load('cata_commands',[]);
 let pcUrl=localStorage.getItem('cata_pc_url')||'';
@@ -172,379 +171,371 @@ let pcToken=localStorage.getItem('cata_pc_token')||'';
 $('pcAddress').value=pcUrl;
 
 function load(k,f){
-try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}
+ try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}
 }
 function save(k,v){
-try{localStorage.setItem(k,JSON.stringify(v))}catch{}
+ try{localStorage.setItem(k,JSON.stringify(v))}catch{}
 }
 function speak(t){
-if(!('speechSynthesis'in window))return;
-speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t);
-u.lang='ro-RO';u.rate=.96;u.pitch=1.08;
-const voices=speechSynthesis.getVoices();
-const ro=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ro'));
-if(ro)u.voice=ro;
-speechSynthesis.speak(u);
+ if(!('speechSynthesis'in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);
+ u.lang='ro-RO';u.rate=.96;u.pitch=1.08;
+ const ro=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ro'));
+ if(ro)u.voice=ro;
+ speechSynthesis.speak(u);
 }
 function log(t){
-entries.unshift({text:t,time:new Date().toLocaleString('ro-RO')});
-entries=entries.slice(0,30);
-save('cata_history',entries);
-renderHistory();
+ entries.unshift({text:t,time:new Date().toLocaleString('ro-RO')});
+ entries=entries.slice(0,30);
+ save('cata_history',entries);
+ renderHistory();
 }
 function respond(t,vocal=true){
-$('reply').textContent=t;
-log(t);
-if(vocal)speak(t);
+ $('reply').textContent=t;
+ log(t);
+ if(vocal)speak(t);
 }
 function renderHistory(){
-$('history').textContent=entries.length?
-entries.slice(0,8).map(x=>'• '+x.text+' ('+x.time+')').join('\n'):
-'Nu există comenzi încă.';
+ $('history').textContent=entries.length?
+ entries.slice(0,8).map(x=>'• '+x.text+' ('+x.time+')').join('\n'):
+ 'Nu există comenzi încă.';
 }
 function normalize(s){
-return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+ return String(s||'').toLowerCase().normalize('NFD')
+ .replace(/[\u0300-\u036f]/g,'')
+ .replace(/[.,!?]/g,' ')
+ .replace(/\s+/g,' ').trim();
 }
 function setPC(online,detail){
-$('statusBox').classList.toggle('online',online);
-$('connection').textContent=online?'Calculator conectat':'Calculator neconectat';
-$('connectionDetail').textContent=detail;
-$('pcState').textContent=online?'Conectat':'Neconectat';
+ $('statusBox').classList.toggle('online',online);
+ $('connection').textContent=online?'Calculator conectat':'Calculator neconectat';
+ $('connectionDetail').textContent=detail;
+ $('pcState').textContent=online?'Conectat':'Neconectat';
 }
+function getUrl(){return pcUrl.replace(/\/+$/,'')}
+
 async function checkPC(){
-if(!pcUrl){
-setPC(false,'Adaugă adresa HTTPS a agentului Windows.');
-return false;
-}
-try{
-const r=await fetch(pcUrl+'/status',{method:'GET',cache:'no-store'});
-if(!r.ok)throw new Error('HTTP '+r.status);
-const data=await r.json();
-if(data.status==='online'){
-setPC(true,'Agent Windows online · verificat acum');
-return true;
-}
-throw new Error('Agent offline');
-}catch(e){
-setPC(false,'Nu se poate contacta agentul. Verifică Tailscale și PowerShell.');
-return false;
-}
-}
-function getUrl(){
-return pcUrl.replace(/\/+$/,'');
+ if(!pcUrl){setPC(false,'Adaugă adresa HTTPS a agentului Windows.');return false}
+ try{
+  const r=await fetch(getUrl()+'/status',{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  if(d.status==='online'){setPC(true,'Agent Windows online · verificat acum');return true}
+  throw Error('Agent offline');
+ }catch{
+  setPC(false,'Nu se poate contacta agentul. Verifică Tailscale și PowerShell.');
+  return false;
+ }
 }
 
 $('connectPC').onclick=async()=>{
-let value=$('pcAddress').value.trim().replace(/\/+$/,'');
-if(!value.startsWith('https://')){
-$('pcMessage').textContent='Introdu adresa HTTPS completă.';
-return;
-}
-try{new URL(value)}catch{
-$('pcMessage').textContent='Adresa introdusă nu este validă.';
-return;
-}
-pcUrl=value;
-localStorage.setItem('cata_pc_url',pcUrl);
-$('pcMessage').textContent='Adresa a fost salvată. Verific conexiunea...';
-const online=await checkPC();
-$('pcMessage').textContent=online?
-'Calculatorul răspunde. Poți continua cu asocierea.':
-'Nu am putut verifica PC-ul. Verifică Tailscale și agentul Windows.';
+ const v=$('pcAddress').value.trim().replace(/\/+$/,'');
+ if(!v.startsWith('https://')){$('pcMessage').textContent='Introdu adresa HTTPS completă.';return}
+ try{new URL(v)}catch{$('pcMessage').textContent='Adresa introdusă nu este validă.';return}
+ pcUrl=v;
+ localStorage.setItem('cata_pc_url',pcUrl);
+ $('pcMessage').textContent='Adresa a fost salvată. Verific conexiunea...';
+ const online=await checkPC();
+ $('pcMessage').textContent=online?
+ 'Calculatorul răspunde. Poți continua cu asocierea.':
+ 'Nu am putut verifica PC-ul. Verifică Tailscale și agentul Windows.';
 };
 
 $('pairPC').onclick=async()=>{
-const code=$('pairCode').value.trim();
-
-if(!pcUrl){
-$('pairMessage').textContent='Introdu și salvează mai întâi adresa HTTPS.';
-return;
-}
-if(!/^\d{8}$/.test(code)){
-$('pairMessage').textContent='Codul trebuie să conțină 8 cifre.';
-return;
-}
-
-$('pairPC').disabled=true;
-$('pairMessage').textContent='Se încearcă asocierea...';
-
-try{
-const response=await fetch(getUrl()+'/pair',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({code})
-});
-
-if(!response.ok){
-throw new Error(response.status===401?
-'Cod incorect sau deja folosit.':
-'Agentul a refuzat asocierea.');
-}
-
-const data=await response.json();
-
-if(!data.success||!data.token){
-throw new Error('Răspuns invalid de la agent.');
-}
-
-pcToken=data.token;
-localStorage.setItem('cata_pc_token',pcToken);
-$('pairCode').value='';
-$('pairMessage').textContent='Telefonul a fost asociat cu succes!';
-respond('Am asociat telefonul cu agentul Windows.');
-await checkPC();
-
-}catch(e){
-$('pairMessage').textContent=e.message||'Asocierea nu a reușit.';
-}finally{
-$('pairPC').disabled=false;
-}
+ const code=$('pairCode').value.trim();
+ if(!pcUrl){$('pairMessage').textContent='Introdu și salvează mai întâi adresa HTTPS.';return}
+ if(!/^\d{8}$/.test(code)){$('pairMessage').textContent='Codul trebuie să conțină 8 cifre.';return}
+ $('pairPC').disabled=true;
+ $('pairMessage').textContent='Se încearcă asocierea...';
+ try{
+  const r=await fetch(getUrl()+'/pair',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({code})
+  });
+  if(!r.ok)throw Error(r.status===401?'Cod incorect sau deja folosit.':'Agentul a refuzat asocierea.');
+  const d=await r.json();
+  if(!d.success||!d.token)throw Error('Răspuns invalid de la agent.');
+  pcToken=d.token;
+  localStorage.setItem('cata_pc_token',pcToken);
+  $('pairCode').value='';
+  $('pairMessage').textContent='Telefonul a fost asociat cu succes!';
+  respond('Am asociat telefonul cu agentul Windows.');
+  await checkPC();
+ }catch(e){
+  $('pairMessage').textContent=e.message||'Asocierea nu a reușit.';
+ }finally{$('pairPC').disabled=false}
 };
 
-async function sendCommand(action){
-if(!pcUrl||!pcToken){
-throw new Error('Telefonul nu este asociat cu PC-ul.');
+async function sendCommand(action,extra={}){
+ if(!pcUrl||!pcToken)throw Error('Telefonul nu este asociat cu PC-ul.');
+ const r=await fetch(getUrl()+'/command',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','X-Cata-Token':pcToken},
+  body:JSON.stringify({action,...extra})
+ });
+ if(r.status===401){
+  localStorage.removeItem('cata_pc_token');
+  pcToken='';
+  throw Error('Autorizarea a eșuat. Trebuie să asociezi din nou telefonul.');
+ }
+ let d;
+ try{d=await r.json()}catch{throw Error('Agentul a trimis un răspuns invalid.')}
+ if(!r.ok||!d.success)throw Error(d.message||'Comanda nu a reușit.');
+ return d;
 }
-const response=await fetch(getUrl()+'/command',{
-method:'POST',
-headers:{
-'Content-Type':'application/json',
-'X-Cata-Token':pcToken
-},
-body:JSON.stringify({action})
-});
-
-if(response.status===401){
-localStorage.removeItem('cata_pc_token');
-pcToken='';
-throw new Error('Autorizarea a eșuat. Trebuie să asociezi din nou telefonul.');
+async function execute(action,extra={},successText='Comanda a fost executată.'){
+ try{
+  const d=await sendCommand(action,extra);
+  respond(d.message||successText);
+  return true;
+ }catch(e){
+  respond('Nu am putut executa comanda: '+e.message);
+  return false;
+ }
+}
+function askConfirmation(action,extra,question,successText){
+ pendingConfirmation={action,extra,successText};
+ respond(question+' Spune „Da” pentru confirmare sau „Nu” pentru anulare.');
 }
 
-const data=await response.json();
-
-if(!response.ok||!data.success){
-throw new Error(data.message||'Comanda nu a reușit.');
-}
-return data;
-}
-
-$('testNotepad').onclick=async()=>{
-if(!pcToken){
-$('testMessage').textContent='Mai întâi asociază telefonul cu PC-ul.';
-return;
-}
-if(!confirm('Confirmi deschiderea Notepad pe calculator?'))return;
-
-$('testNotepad').disabled=true;
-$('testMessage').textContent='Trimit comanda către calculator...';
-
-try{
-const result=await sendCommand('open_notepad');
-$('testMessage').textContent=result.message;
-respond('Am deschis Notepad pe calculator.');
-}catch(e){
-$('testMessage').textContent='Eroare: '+e.message;
-respond('Nu am putut executa comanda. '+e.message);
-}finally{
-$('testNotepad').disabled=false;
-}
-};
-
-function actionName(a){
-return a==='open_notepad'?'Deschide Notepad pe PC':'Răspuns vocal';
-}
 function renderCommands(){
-const root=$('commandList');
-if(!commands.length){
-root.textContent='Nu ai creat comenzi personalizate.';
-return;
-}
-root.innerHTML='';
-commands.forEach(c=>{
-const item=document.createElement('div');
-item.className='command';
-const title=document.createElement('strong');
-title.textContent=c.name;
-const small=document.createElement('small');
-small.textContent='Spune: „'+c.phrase+'” · '+actionName(c.action);
-const state=document.createElement('span');
-state.className='pill';
-state.textContent=c.enabled?'Activă':'Dezactivată';
-const row=document.createElement('div');
-row.className='actions';
-const edit=document.createElement('button');
-edit.textContent='Editează';
-edit.onclick=()=>openEditor(c);
-const toggle=document.createElement('button');
-toggle.textContent=c.enabled?'Dezactivează':'Activează';
-toggle.onclick=()=>{
-c.enabled=!c.enabled;
-save('cata_commands',commands);
-renderCommands();
-};
-const del=document.createElement('button');
-del.className='danger';
-del.textContent='Șterge';
-del.onclick=()=>{
-if(confirm('Ștergi comanda „'+c.name+'”?')){
-commands=commands.filter(x=>x.id!==c.id);
-save('cata_commands',commands);
-renderCommands();
-}
-};
-row.append(edit,toggle,del);
-item.append(title,small,state,row);
-root.append(item);
-});
+ const root=$('commandList');
+ if(!commands.length){root.textContent='Nu ai creat comenzi personalizate.';return}
+ root.innerHTML='';
+ commands.forEach(c=>{
+  const item=document.createElement('div');item.className='command';
+  const title=document.createElement('strong');title.textContent=c.name;
+  const small=document.createElement('small');small.textContent='Spune: „'+c.phrase+'” · '+c.action;
+  const state=document.createElement('span');state.className='pill';state.textContent=c.enabled?'Activă':'Dezactivată';
+  const row=document.createElement('div');row.className='actions';
+  const edit=document.createElement('button');edit.textContent='Editează';edit.onclick=()=>openEditor(c);
+  const toggle=document.createElement('button');toggle.textContent=c.enabled?'Dezactivează':'Activează';
+  toggle.onclick=()=>{c.enabled=!c.enabled;save('cata_commands',commands);renderCommands()};
+  const del=document.createElement('button');del.className='danger';del.textContent='Șterge';
+  del.onclick=()=>{
+   if(confirm('Ștergi comanda „'+c.name+'”?')){
+    commands=commands.filter(x=>x.id!==c.id);save('cata_commands',commands);renderCommands();
+   }
+  };
+  row.append(edit,toggle,del);item.append(title,small,state,row);root.append(item);
+ });
 }
 function openEditor(c){
-$('commandForm').reset();
-$('commandId').value=c?.id||'';
-$('commandName').value=c?.name||'';
-$('commandPhrase').value=c?.phrase||'';
-$('commandAction').value=c?.action||'reply';
-$('commandPayload').value=c?.payload||'';
-$('commandConfirm').checked=c?.confirm!==false;
-$('commandEnabled').checked=c?.enabled!==false;
-$('modalTitle').textContent=c?'Editează comanda':'Comandă nouă';
-$('commandModal').classList.remove('hidden');
+ $('commandForm').reset();
+ $('commandId').value=c?.id||'';
+ $('commandName').value=c?.name||'';
+ $('commandPhrase').value=c?.phrase||'';
+ $('commandAction').value=c?.action||'reply';
+ $('commandPayload').value=c?.payload||'';
+ $('commandConfirm').checked=c?.confirm!==false;
+ $('commandEnabled').checked=c?.enabled!==false;
+ $('modalTitle').textContent=c?'Editează comanda':'Comandă nouă';
+ $('commandModal').classList.remove('hidden');
 }
 $('openCommands').onclick=()=>openEditor(null);
 $('closeModal').onclick=()=>$('commandModal').classList.add('hidden');
-$('commandModal').onclick=e=>{
-if(e.target===$('commandModal'))$('commandModal').classList.add('hidden');
-};
+$('commandModal').onclick=e=>{if(e.target===$('commandModal'))$('commandModal').classList.add('hidden')};
 
 $('commandForm').onsubmit=e=>{
-e.preventDefault();
-const id=$('commandId').value||'c'+Date.now();
-const c={
-id,
-name:$('commandName').value.trim(),
-phrase:$('commandPhrase').value.trim(),
-action:$('commandAction').value,
-payload:$('commandPayload').value.trim(),
-confirm:$('commandConfirm').checked,
-enabled:$('commandEnabled').checked
-};
-const i=commands.findIndex(x=>x.id===id);
-if(i>=0)commands[i]=c;
-else commands.unshift(c);
-save('cata_commands',commands);
-renderCommands();
-$('commandModal').classList.add('hidden');
-respond('Am salvat comanda „'+c.name+'”.');
+ e.preventDefault();
+ const id=$('commandId').value||'c'+Date.now();
+ const c={
+  id,
+  name:$('commandName').value.trim(),
+  phrase:$('commandPhrase').value.trim(),
+  action:$('commandAction').value,
+  payload:$('commandPayload').value.trim(),
+  confirm:$('commandConfirm').checked,
+  enabled:$('commandEnabled').checked
+ };
+ const i=commands.findIndex(x=>x.id===id);
+ if(i>=0)commands[i]=c;else commands.unshift(c);
+ save('cata_commands',commands);
+ renderCommands();
+ $('commandModal').classList.add('hidden');
+ respond('Am salvat comanda „'+c.name+'”.');
 };
 
 async function runCustom(c){
-if(c.action==='reply'){
-respond(c.payload||'Comanda „'+c.name+'” a fost recunoscută.');
-return;
-}
-if(c.confirm&&!confirm('Confirmi solicitarea: '+c.name+'?')){
-respond('Am anulat comanda.');
-return;
-}
-try{
-const result=await sendCommand(c.action);
-respond(result.message);
-}catch(e){
-respond('Comanda nu a fost executată: '+e.message);
-}
-}
-function process(raw){
-const t=normalize(raw);
-$('chatInput').value='';
-const custom=commands.find(c=>
-c.enabled&&(t===normalize(c.phrase)||t.includes(normalize(c.phrase)))
-);
-if(custom){runCustom(custom);return;}
-if(t.includes('notepad')){
-if(confirm('Vrei să deschid Notepad pe calculator?')){
-sendCommand('open_notepad')
-.then(r=>respond(r.message))
-.catch(e=>respond('Nu am putut deschide Notepad: '+e.message));
-}
-}
-else if(t.includes('aduty')||t.includes('staff')){
-respond('Am înțeles că vrei să activezi staff cu /aduty. Această comandă nu este încă activată.');
-}
-else if(t.includes('fivem')){
-respond('Am înțeles că vrei să deschid FiveM. Această funcție urmează să fie configurată.');
-}
-else if(t.includes('salut')||t.includes('buna')){
-respond('Bună! Sunt aici. Cu ce te pot ajuta?');
-}
-else{
-respond('Am primit mesajul: „'+raw+'”. Conversația AI completă va fi conectată ulterior.');
-}
+ if(c.action==='reply'){respond(c.payload||'Comanda „'+c.name+'” a fost recunoscută.');return}
+ if(c.confirm&&!confirm('Confirmi solicitarea: '+c.name+'?')){respond('Am anulat comanda.');return}
+ await execute(c.action,{},'Am executat comanda '+c.name+'.');
 }
 
-function startListening(){
-if(!SR){
-$('hint').textContent='Recunoașterea vocală nu este disponibilă în acest browser.';
-return;
+async function process(raw){
+ const t=normalize(raw);
+ $('chatInput').value='';
+
+ if(pendingConfirmation){
+  if(t==='da'||t==='confirm'||t==='da confirma'){
+   const p=pendingConfirmation;
+   pendingConfirmation=null;
+   await execute(p.action,p.extra,p.successText);
+   return;
+  }
+  if(t==='nu'||t==='anuleaza'){
+   pendingConfirmation=null;
+   respond('Am anulat acțiunea.');
+   return;
+  }
+  respond('Aștept confirmarea. Spune „Da” sau „Nu”.');
+  return;
+ }
+
+ const custom=commands.find(c=>c.enabled&&
+  (t===normalize(c.phrase)||t.includes(normalize(c.phrase))));
+ if(custom){await runCustom(custom);return}
+
+ if(t.includes('opreste calculatorul')||t.includes('inchide calculatorul')||t.includes('inchide pc')){
+  askConfirmation('shutdown_pc',{confirmed:true},
+   'Confirmi oprirea calculatorului?','Calculatorul a primit comanda de oprire.');
+  return;
+ }
+ if(t.includes('porneste calculatorul')||t.includes('trezeste calculatorul')||t.includes('wake pc')){
+  respond('Pentru pornirea unui calculator oprit, un alt dispozitiv pornit trebuie să trimită comanda Wake-on-LAN. Agentul Windows nu se poate porni singur.');
+  return;
+ }
+ if(t.includes('scrie in chat')||t.startsWith('scrie ')){
+  const msg=raw.replace(/^\s*scrie\s*(in\s*)?(chat\s*)?[:,-]?\s*/i,'').trim();
+  if(!msg){respond('Spune și mesajul pe care vrei să îl scriu în chat.');return}
+  await execute('fivem_chat',{message:msg},'Mesajul a fost trimis în chat.');
+  return;
+ }
+ if(t.includes('staff on')||t.includes('activeaza staff')||t.includes('porneste staff')||t.includes('aduty')){
+  await execute('fivem_aduty',{},'Am executat /aduty în FiveM.');
+  return;
+ }
+ if(t.includes('gotocasino')){await execute('fivem_gotocasino',{},'Am trimis /gotocasino.');return}
+ if(t.includes('gotoeclipse')){await execute('fivem_gotoeclipse',{},'Am trimis /gotoeclipse.');return}
+ if(t.includes('gotomazemank')){await execute('fivem_gotomazemank',{},'Am trimis /gotomazemank.');return}
+ if(t.includes('conecteaza')&&t.includes('b-zone')||t.includes('conecteaza ma la b-zone')||t.includes('intra pe b-zone')){
+  await execute('connect_bzone',{},'Am trimis cererea de conectare la B-Zone.');
+  return;
+ }
+ if(t.includes('deschide discord')){await execute('open_discord',{},'Am deschis Discord.');return}
+ if(t.includes('deschide fivem')||t==='fivem'){
+  await execute('open_fivem',{},'Am pornit FiveM.');
+  return;
+ }
+ if(t.includes('inchide fivem')||t.includes('opreste fivem')){
+  await execute('close_fivem',{},'Am închis FiveM.');
+  return;
+ }
+ if(t.includes('tiktok studio')||t.includes('tik tok studio')){
+  await execute('open_tiktokstudio',{},'Am pornit TikTok Studio.');
+  return;
+ }
+ if(t.includes('tikfinity')){await execute('open_tikfinity',{},'Am pornit TikFinity.');return}
+ if(t==='obs'||t.includes('porneste obs')||t.includes('deschide obs')){
+  await execute('open_obs',{},'Am pornit OBS.');
+  return;
+ }
+ if(t.includes('unde ma aflu')||t.includes('unde sunt')){
+  respond('Nu am încă acces la poziția personajului din FiveM. Această funcție necesită integrare cu jocul.');
+  return;
+ }
+ if(t.includes('ce se intampla langa mine')||t.includes('ce este langa mine')){
+  respond('Nu pot citi încă evenimentele din jurul personajului. Este necesară o integrare FiveM dedicată.');
+  return;
+ }
+ if(t.includes('cati jucatori sunt conectati')||t.includes('numar de jucatori')){
+  respond('Nu am încă o sursă live pentru numărul jucătorilor de pe server.');
+  return;
+ }
+ if(t.includes('salut')||t.includes('buna')){respond('Bună! Sunt aici. Cu ce te pot ajuta?');return}
+ if(t.includes('notepad')){respond('Comanda de test Notepad a fost eliminată.');return}
+ respond('Am primit mesajul: „'+raw+'”. Conversația AI completă va fi conectată ulterior.');
 }
-recognition=new SR();
-recognition.lang='ro-RO';
-recognition.interimResults=false;
-recognition.maxAlternatives=1;
-recognition.onstart=()=>{
-$('mic').classList.add('listening');
-$('micLabel').textContent='Te ascult…';
-$('hint').textContent='Vorbește acum.';
-};
-recognition.onresult=e=>process(e.results[0][0].transcript);
-recognition.onerror=e=>$('hint').textContent='Eroare microfon: '+e.error;
-recognition.onend=()=>{
-$('mic').classList.remove('listening');
-$('micLabel').innerHTML='Apasă pentru<br>comenzi vocale';
-};
-try{recognition.start()}
-catch{$('hint').textContent='Nu am putut porni microfonul.';}
+
+function stopListening(){
+ listening=false;
+ clearTimeout(restartTimer);
+ if(recognition){
+  try{recognition.onend=null;recognition.stop()}catch{}
+  recognition=null;
+ }
+ $('mic').classList.remove('listening');
+ $('micLabel').innerHTML='Apasă pentru<br>comenzi vocale';
+ $('hint').textContent='Sesiunea vocală este oprită.';
 }
-$('mic').onclick=startListening;
-$('send').onclick=()=>{
-const v=$('chatInput').value.trim();
-if(v)process(v);
+function startRecognition(){
+ if(!listening||!SR)return;
+ recognition=new SR();
+ recognition.lang='ro-RO';
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+ recognition.onstart=()=>{
+  $('mic').classList.add('listening');
+  $('micLabel').textContent='Te ascult…';
+  $('hint').textContent='Sesiune activă. Vorbește; apasă din nou pentru oprire.';
+ };
+ recognition.onresult=e=>{
+  const heard=e.results?.[0]?.[0]?.transcript;
+  if(heard)process(heard);
+ };
+ recognition.onerror=e=>{
+  $('hint').textContent='Eroare microfon: '+e.error;
+  if(e.error==='not-allowed'||e.error==='service-not-allowed')stopListening();
+ };
+ recognition.onend=()=>{
+  recognition=null;
+  if(listening){
+   $('mic').classList.add('listening');
+   $('micLabel').textContent='Te ascult…';
+   restartTimer=setTimeout(startRecognition,700);
+  }
+ };
+ try{recognition.start()}
+ catch{
+  $('hint').textContent='Nu am putut porni microfonul. Încearcă din nou.';
+  stopListening();
+ }
+}
+$('mic').onclick=()=>{
+ if(listening){stopListening();return}
+ if(!SR){
+  $('hint').textContent='Recunoașterea vocală nu este disponibilă în acest browser. Încearcă Safari pe iPhone sau Chrome pe PC.';
+  return;
+ }
+ listening=true;
+ startRecognition();
 };
-$('chatInput').onkeydown=e=>{
-if(e.key==='Enter')$('send').click();
-};
+
+$('send').onclick=()=>{const v=$('chatInput').value.trim();if(v)process(v)};
+$('chatInput').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
 $('clearHistory').onclick=()=>{
-if(confirm('Ștergi istoricul salvat?')){
-entries=[];
-save('cata_history',entries);
-renderHistory();
-}
+ if(confirm('Ștergi istoricul salvat?')){
+  entries=[];save('cata_history',entries);renderHistory();
+ }
 };
-$('settings').onclick=()=>respond('Setările și istoricul sunt păstrate pe acest telefon. Conexiunea PC este configurată în secțiunea Conectare calculator.');
+$('settings').onclick=()=>respond('Setările și istoricul sunt păstrate pe acest telefon. Conexiunea PC se configurează în secțiunea Conectare calculator.');
 
 async function checkUpdates(manual=false){
-$('updateStatus').textContent='Verific actualizările…';
-try{
-const r=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
-if(!r.ok)throw new Error();
-const data=await r.json();
-if(data.version&&data.version!==VERSION){
-$('updateStatus').textContent='Versiune nouă disponibilă: '+data.version+'.';
-if(manual)respond('Este disponibilă versiunea '+data.version+'.');
-}else{
-$('updateStatus').textContent='Aplicația este actualizată.';
-if(manual)respond('Nu există o versiune mai nouă. Folosești Cătă AI '+VERSION+'.');
-}
-}catch{
-$('updateStatus').textContent='Nu am putut verifica actualizările.';
-if(manual)respond('Nu am putut verifica actualizările.');
-}
+ $('updateStatus').textContent='Verific actualizările…';
+ try{
+  const r=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error();
+  const d=await r.json();
+  if(d.version&&d.version!==VERSION){
+   $('updateStatus').textContent='Versiune nouă disponibilă: '+d.version+'.';
+   if(manual)respond('Este disponibilă versiunea '+d.version+'.');
+  }else{
+   $('updateStatus').textContent='Aplicația este actualizată.';
+   if(manual)respond('Nu există o versiune mai nouă. Folosești Cătă AI '+VERSION+'.');
+  }
+ }catch{
+  $('updateStatus').textContent='Nu am putut verifica actualizările.';
+  if(manual)respond('Nu am putut verifica actualizările.');
+ }
 }
 $('updates').onclick=()=>checkUpdates(true);
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
-navigator.serviceWorker.register('./sw.js')
-.then(reg=>reg.update().catch(()=>{}))
-.catch(()=>{});
+ navigator.serviceWorker.register('./sw.js')
+ .then(reg=>reg.update().catch(()=>{}))
+ .catch(()=>{});
 }
 
 renderHistory();
@@ -559,3 +550,4 @@ if('speechSynthesis'in window)speechSynthesis.getVoices();
 </script>
 </body>
 </html>
+
